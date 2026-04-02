@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\MIddleware;
+
+use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
+
+class Authenticate extends Middleware
+{
+    protected function redirectTo($request): ?string
+    {
+        // If it's an API or expects JSON → return JSON 401 instead of redirect
+        if ($request->expectsJson() || $request->is('api/*')) {
+            throw new HttpResponseException(
+                response()->json(['message' => 'Unauthorized'], 401)
+            );
+        }
+
+        // Otherwise, redirect to login (for web routes)
+        return route('login');
+    }
+}
